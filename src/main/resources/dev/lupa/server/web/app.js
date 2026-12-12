@@ -1177,7 +1177,7 @@ function statementStart(textOf, at, name) {
     if (above === undefined || ends(above)) { break; }
     start--;
   }
-  const written = new RegExp("(^|[^\\w$.])" + name.replace(/\$/g, "\\$") + "\\s*=[^=]");
+  const written = new RegExp("(^|[^\\w$.])" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*=[^=]");
   return start < at && written.test(textOf.get(start) || "") ? start : at;
 }
 
