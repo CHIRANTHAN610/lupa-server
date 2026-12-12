@@ -517,7 +517,7 @@ public final class HttpApi {
             respond(exchange, 405, error("use GET or POST"));
             return;
         }
-        Map<String, Object> request = Json.parseObject(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+        Map<String, Object> request = Json.parseObject(body(exchange));
         String leaving = Json.string(request, "disconnect", "");
         if (!leaving.isEmpty()) {
             // Works for any instance, wherever it runs: it is told to drop its watches and stop calling.
