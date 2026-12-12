@@ -531,3 +531,8 @@ button.way.on { background: var(--brand); border-color: var(--brand); color: var
 .chip.expandable::after { content: " ▾"; } .chip.openchip::after { content: " ▴"; }
 .branch { font: 600 11px/1 var(--mono); padding: 4px 7px; border-radius: 6px; }
 .branch.yes { background: rgba(120, 220, 150, 0.16); color: #8be0a8; } .branch.no { background: rgba(255, 255, 255, 0.08); color: var(--muted); }
+
+.problem.ok { color: var(--ok, #7EE2A8); border-color: var(--ok, #7EE2A8); }
+.rowactions { display: inline-flex; gap: 8px; justify-content: flex-end; }
+.resetform { margin: 4px 0 14px; padding: 12px; border: 1px solid var(--line); border-radius: var(--rs); max-width: 420px; }
+.resetform .row { display: flex; gap: 8px; }

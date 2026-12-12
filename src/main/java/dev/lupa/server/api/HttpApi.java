@@ -106,6 +106,7 @@ public final class HttpApi {
         server.createContext("/replay", exchange -> guarded(exchange, () -> replay(exchange)));
         server.createContext("/audit", exchange -> guarded(exchange, () -> audit(exchange)));
         server.createContext("/me", exchange -> guarded(exchange, () -> me(exchange)));
+        server.createContext("/me/password", exchange -> guarded(exchange, () -> ownPassword(exchange)));
         server.createContext("/classes", exchange -> guarded(exchange, () -> classes(exchange)));
         server.createContext("/describe", exchange -> guarded(exchange, () -> describe(exchange)));
         server.createContext("/source", exchange -> guarded(exchange, () -> source(exchange)));
@@ -267,6 +268,32 @@ public final class HttpApi {
                 "applications", user.apps == null ? new ArrayList<>() : new ArrayList<>(user.apps), "write", user.write)));
     }
 
+    /** A signed-in person changes their own password: the current one is required, and their other sessions end. */
+    private void ownPassword(HttpExchange exchange) throws IOException {
+        if (!"POST".equals(exchange.getRequestMethod())) {
+            respond(exchange, 405, error("unsupported request"));
+            return;
+        }
+        User user = user(exchange);
+        if (user == null) {
+            return;
+        }
+        String header = exchange.getRequestHeaders().getFirst("Authorization");
+        String token = header.substring("Bearer ".length()).trim();
+        if (!accounts.isSession(token)) {
+            respond(exchange, 400, error("this sign-in uses a token given when the server was started; it has no password to change"));
+            return;
+        }
+        Map<String, Object> request = Json.parseObject(body(exchange));
+        String address = exchange.getRemoteAddress().getAddress().getHostAddress();
+        if (!accounts.changeOwnPassword(user.name, Json.string(request, "current", null), Json.string(request, "password", null), token, address)) {
+            respond(exchange, 403, error("the current password is not right"));
+            return;
+        }
+        audit.record(user.name, "account.password", "own password changed; other sessions ended");
+        respond(exchange, 200, "{}");
+    }
+
     /**
      * The methods of one class, asked from a running instance. The first call answers 202 while the
      * question travels to the application; a moment later the same call answers with the methods.
@@ -420,6 +447,19 @@ public final class HttpApi {
         String path = exchange.getRequestURI().getPath();
         if ("GET".equals(method)) {
             respond(exchange, 200, lines(accounts.list()));
+        } else if ("POST".equals(method) && path.startsWith("/people/") && path.endsWith("/password")) {
+            String name = path.substring("/people/".length(), path.length() - "/password".length());
+            if (name.equals(user.name)) {
+                respond(exchange, 400, error("change your own password under Your account; it asks for the current one"));
+                return;
+            }
+            Map<String, Object> request = Json.parseObject(body(exchange));
+            if (accounts.setPasswordFor(name, Json.string(request, "password", null))) {
+                audit.record(user.name, "account.password", name + " (set by an administrator; their sessions ended)");
+                respond(exchange, 200, "{}");
+            } else {
+                respond(exchange, 404, error("there is nobody called " + name));
+            }
         } else if ("POST".equals(method)) {
             Map<String, Object> request = Json.parseObject(body(exchange));
             accounts.create(Json.string(request, "name", null), Json.string(request, "password", null),

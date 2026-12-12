@@ -2499,6 +2499,61 @@ function maskingSection() {
   return part;
 }
 
+// An administrator sets a new password for someone else; everything that person is signed in to ends.
+function resetForm(name) {
+  const form = el("form", "form resetform");
+  const label = el("label", null, "New password for " + name);
+  const input = el("input"); input.type = "password"; input.required = true; input.minLength = 8; input.autocomplete = "new-password";
+  label.appendChild(input); form.appendChild(label);
+  const save = el("button", "primary", "Set password"); save.type = "submit";
+  const cancel = button(null, "Cancel", () => { prefs.resetting = null; painted = ""; paint(true); });
+  const row = el("div", "row"); row.append(save, cancel); form.appendChild(row);
+  form.appendChild(el("p", "hint", name + " is signed out everywhere and signs in again with the new password."));
+  const result = el("p", "problem"); result.setAttribute("role", "status"); form.appendChild(result);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    try {
+      await send("/people/" + encodeURIComponent(name) + "/password", "POST", { password: input.value });
+      prefs.resetting = null;
+      prefs.peopleNote = "The password of " + name + " is changed. " + name + " is signed out everywhere.";
+      refreshSettings(true);
+    } catch (failure) { result.textContent = failure.message; }
+  });
+  return form;
+}
+
+// Everyone changes their own password here; it asks for the current one and signs the other sessions out.
+function accountSection() {
+  const part = el("section", "setpart");
+  part.appendChild(el("h2", null, "Your account"));
+  part.appendChild(el("p", "hint", "Signed in as " + me.name + ". Changing your password signs you out everywhere else."));
+  if (!token || !token.startsWith("s_")) {
+    part.appendChild(el("div", "empty", "You are signed in with a token that was given when the server started. It has no password to change here."));
+    return part;
+  }
+  const form = el("form", "form personform");
+  const field = (text, autocomplete) => { const label = el("label", null, text); const input = el("input"); input.type = "password"; input.required = true; input.autocomplete = autocomplete; label.appendChild(input); form.appendChild(label); return input; };
+  const current = field("Current password", "current-password");
+  const next = field("New password (at least 8 characters)", "new-password"); next.minLength = 8;
+  const again = field("New password again", "new-password"); again.minLength = 8;
+  const save = el("button", "primary", "Change password"); save.type = "submit"; form.appendChild(save);
+  const result = el("p", "problem"); result.id = "account-result"; result.setAttribute("role", "status");
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    result.classList.remove("ok");
+    if (next.value !== again.value) { result.textContent = "The two new passwords are not the same."; return; }
+    try {
+      await send("/me/password", "POST", { current: current.value, password: next.value });
+      current.value = next.value = again.value = "";
+      result.classList.add("ok");
+      result.textContent = "Your password is changed. Your other sessions are signed out.";
+    } catch (failure) { result.textContent = failure.message; }
+  });
+  part.appendChild(form);
+  part.appendChild(result);
+  return part;
+}
+
 function peopleSection() {
   const globalApps = apps;
   const part = el("section", "setpart");
@@ -2516,7 +2571,13 @@ function peopleSection() {
       });
       remove.disabled = person.name === me.name;
       remove.setAttribute("aria-label", "Remove " + person.name);
-      list.appendChild(dline("c-people", [person.name, person.apps.length ? person.apps.join(", ") : "every application", person.write === false ? "can look, cannot change" : "", remove]));
+      const reset = button("small", "Set password", () => { prefs.resetting = prefs.resetting === person.name ? null : person.name; painted = ""; paint(true); });
+      reset.disabled = person.name === me.name;
+      reset.setAttribute("aria-label", "Set a new password for " + person.name);
+      reset.setAttribute("aria-expanded", String(prefs.resetting === person.name));
+      const actions = el("span", "rowactions"); actions.append(reset, remove);
+      list.appendChild(dline("c-people", [person.name, person.apps.length ? person.apps.join(", ") : "every application", person.write === false ? "can look, cannot change" : "", actions]));
+      if (prefs.resetting === person.name) { list.appendChild(resetForm(person.name)); }
     }
   }
   part.appendChild(list);
@@ -2568,6 +2629,7 @@ function peopleSection() {
   });
   part.appendChild(form);
   const result = el("p", "problem"); result.id = "people-result"; result.setAttribute("role", "status"); part.appendChild(result);
+  if (prefs.peopleNote) { result.textContent = prefs.peopleNote; result.classList.add("ok"); prefs.peopleNote = ""; }
   return part;
 }
 
@@ -2577,14 +2639,14 @@ function settingsView() {
   const head = el("div", "sethead");
   head.appendChild(el("h1", null, "Settings"));
   const tabs = el("div", "settabs");
-  for (const pair of [["masking", "What is hidden"], ["people", "People"]]) {
+  for (const pair of [["masking", "What is hidden"], ["people", "People"], ["account", "Your account"]]) {
     const tab = button("settab", pair[1], () => { prefs.tab = pair[0]; painted = ""; paint(true); });
     tab.setAttribute("aria-selected", String(prefs.tab === pair[0]));
     tabs.appendChild(tab);
   }
   head.appendChild(tabs);
   page.appendChild(head);
-  page.appendChild(prefs.tab === "people" ? peopleSection() : maskingSection());
+  page.appendChild(prefs.tab === "people" ? peopleSection() : prefs.tab === "account" ? accountSection() : maskingSection());
   if (!prefs.rules && !prefs.failure) { refreshSettings(false); }
   return page;
 }

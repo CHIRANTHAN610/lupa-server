@@ -158,4 +158,54 @@ class AccountsTest {
         assertFalse(empty.setupCodeMatches("guess"));
         assertFalse(accounts.isEmpty());
     }
+
+    @Test
+    void changingYourOwnPasswordNeedsTheCurrentOneAndEndsYourOtherSessions() {
+        String here = accounts.signIn("ayla", "long-password-1");
+        String elsewhere = accounts.signIn("ayla", "long-password-1");
+        String someoneElse;
+        accounts.create("boris", "boris-password-1", List.of(), true);
+        someoneElse = accounts.signIn("boris", "boris-password-1");
+
+        assertFalse(accounts.changeOwnPassword("ayla", "not-the-password", "new-password-22", here, "10.0.0.1"));
+        assertNotNull(accounts.bySession(elsewhere), "a wrong current password changes nothing");
+
+        assertTrue(accounts.changeOwnPassword("ayla", "long-password-1", "new-password-22", here, "10.0.0.1"));
+        assertNotNull(accounts.bySession(here), "the session that made the change stays");
+        assertNull(accounts.bySession(elsewhere), "the other session of that person ends");
+        assertNotNull(accounts.bySession(someoneElse), "other people are not signed out");
+        assertNull(accounts.signIn("ayla", "long-password-1"));
+        assertNotNull(accounts.signIn("ayla", "new-password-22"));
+        assertNotNull(open().signIn("ayla", "new-password-22"), "the new password is stored");
+    }
+
+    @Test
+    void theNewPasswordHasToBeLongEnoughAndDifferent() {
+        String token = accounts.signIn("ayla", "long-password-1");
+        assertThrows(IllegalArgumentException.class, () -> accounts.changeOwnPassword("ayla", "long-password-1", "short", token, "10.0.0.1"));
+        assertThrows(IllegalArgumentException.class, () -> accounts.changeOwnPassword("ayla", "long-password-1", "long-password-1", token, "10.0.0.1"));
+        assertNotNull(accounts.signIn("ayla", "long-password-1"));
+    }
+
+    @Test
+    void guessingTheCurrentPasswordIsLockedLikeSigningIn() {
+        String token = accounts.signIn("ayla", "long-password-1");
+        for (int attempt = 0; attempt < 5; attempt++) {
+            assertFalse(accounts.changeOwnPassword("ayla", "guess-" + attempt + "-xx", "new-password-22", token, "10.0.0.9"));
+        }
+        assertThrows(IllegalArgumentException.class, () -> accounts.changeOwnPassword("ayla", "long-password-1", "new-password-22", token, "10.0.0.9"));
+    }
+
+    @Test
+    void anAdministratorSettingAPasswordEndsEverySessionOfThatPerson() {
+        String one = accounts.signIn("ayla", "long-password-1");
+        String two = accounts.signIn("ayla", "long-password-1");
+        assertTrue(accounts.setPasswordFor("ayla", "reset-password-33"));
+        assertNull(accounts.bySession(one));
+        assertNull(accounts.bySession(two));
+        assertNull(accounts.signIn("ayla", "long-password-1"));
+        assertNotNull(accounts.signIn("ayla", "reset-password-33"));
+        assertFalse(accounts.setPasswordFor("nobody", "reset-password-33"));
+        assertThrows(IllegalArgumentException.class, () -> accounts.setPasswordFor("ayla", "short"));
+    }
 }

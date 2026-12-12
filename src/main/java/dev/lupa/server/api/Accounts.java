@@ -177,6 +177,28 @@ public final class Accounts {
      * address alone, never for the name alone.
      */
     String signIn(String name, String password, String address) {
+        Map<String, Object> account = verified(name, password, address);
+        if (account == null) {
+            return null;
+        }
+        long now;
+        synchronized (failures) {
+            now = clock.getAsLong();
+        }
+        sessions.values().removeIf(session -> session.expires < now);
+        String token = "s_" + random(32);
+        sessions.put(key(token), new Session(user(name, account), now + SESSION_MILLIS));
+        synchronized (this) {
+            saveSessions();
+        }
+        return token;
+    }
+
+    /**
+     * The account if the name and password are right, otherwise null; wrong ones are counted and locked as in
+     * {@link #signIn}. Throws {@link IllegalArgumentException} while the name or the address is locked.
+     */
+    private Map<String, Object> verified(String name, String password, String address) {
         String pair = String.valueOf(name) + "\n" + address;
         String where = "\n" + address;
         long now;
@@ -204,14 +226,58 @@ public final class Accounts {
             }
             failures.remove(pair);
         }
-        long signedIn = now;
-        sessions.values().removeIf(session -> session.expires < signedIn);
-        String token = "s_" + random(32);
-        sessions.put(key(token), new Session(user(name, account), signedIn + SESSION_MILLIS));
-        synchronized (this) {
-            saveSessions();
+        return account;
+    }
+
+    /**
+     * Lets people change their own password. The current one is checked like a sign-in (so it cannot be guessed
+     * through a stolen session), the new one is stored, and every other session of that person ends; the session
+     * named by {@code keepToken} stays. Answers false if the current password is not right.
+     * Throws {@link IllegalArgumentException} with a message for the person if the new password is not acceptable.
+     */
+    boolean changeOwnPassword(String name, String current, String replacement, String keepToken, String address) {
+        checkNewPassword(replacement);
+        if (replacement.equals(current)) {
+            throw new IllegalArgumentException("the new password has to be different from the current one");
         }
-        return token;
+        if (verified(name, current, address) == null) {
+            return false;
+        }
+        return setPassword(name, replacement, keepToken == null ? null : key(keepToken));
+    }
+
+    /** An administrator sets a new password for someone; all that person's sessions end. False if there is nobody of that name. */
+    boolean setPasswordFor(String name, String replacement) {
+        checkNewPassword(replacement);
+        return setPassword(name, replacement, null);
+    }
+
+    private static void checkNewPassword(String password) {
+        if (password == null || password.length() < 8) {
+            throw new IllegalArgumentException("the password needs at least 8 characters");
+        }
+    }
+
+    private synchronized boolean setPassword(String name, String replacement, String keepKey) {
+        Map<String, Object> account = byName.get(name);
+        if (account == null) {
+            return false;
+        }
+        byte[] salt = new byte[16];
+        RANDOM.nextBytes(salt);
+        Map<String, Object> changed = new LinkedHashMap<>(account);
+        changed.put("salt", Base64.getEncoder().encodeToString(salt));
+        changed.put("hash", hash(replacement, salt));
+        byName.put(name, changed);
+        file.replace(new ArrayList<>(byName.values()));
+        sessions.entrySet().removeIf(entry -> entry.getValue().user.name.equals(name) && !entry.getKey().equals(keepKey));
+        saveSessions();
+        return true;
+    }
+
+    /** True if this is the token of a session that is open now. */
+    boolean isSession(String token) {
+        return bySession(token) != null;
     }
 
     private boolean locked(String key, long now) {
