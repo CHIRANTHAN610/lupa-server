@@ -111,6 +111,7 @@ function values(text) {
   return map;
 }
 
+const LAMBDA_LINE = /(\([^()]*\)|\b[A-Za-z_]\w*)\s*->/;
 const lineOf = (where) => parseInt(String(where).split(":").pop(), 10) || 0;
 
 function buildRuns(probe, events) {
@@ -130,7 +131,10 @@ function buildRuns(probe, events) {
       list.push(last);
     } else if (probe.endLine > probe.line) {
       // A block reports once per line: one run through it is the lines in the order they ran.
-      const frame = { where: event.location, line: lineOf(event.location), vals: values(event.text) };
+      const frame = { where: event.location, line: lineOf(event.location), vals: values(event.text), lambda: event.location.includes(".lambda:") };
+      // The body of a lambda written on the line that calls it reports the same line a second time: it says the lambda was called.
+      if (frame.lambda && last && last.agent === event.agent && last.frames[last.frames.length - 1].line === frame.line
+          && Math.abs(new Date(event.time) - new Date(last.time)) < 2000) { last.frames[last.frames.length - 1].lambdaCalled = true; continue; }
       if (last && last.agent === event.agent && frame.line > last.frames[last.frames.length - 1].line && Math.abs(new Date(event.time) - new Date(last.time)) < 2000) {
         last.frames.push(frame); last.time = event.time; continue;
       }
@@ -1244,6 +1248,13 @@ function codeBox(probe, run) {
             const went = run.path.includes(next);
             chips.appendChild(el("span", "branch " + (went ? "yes" : "no"), went ? "went in" : "skipped"));
           }
+        }
+        // A line that hands a lambda to something: say whether the lambda body ran in this run.
+        if (LAMBDA_LINE.test(line.text) && !/^\s*(case|default)\b/.test(line.text)) {
+          const at = run.frames.findIndex((frame) => frame.line === n);
+          const after = run.frames[at + 1];
+          const called = at >= 0 && (run.frames[at].lambdaCalled || (after && after.lambda));
+          chips.appendChild(el("span", "branch " + (called ? "yes" : "no"), called ? "lambda called" : "lambda not called"));
         }
         const hot = run.focal && run.focal.line === n;
         gut.appendChild(el("span", "pdot" + (hot ? " big" : "")));
