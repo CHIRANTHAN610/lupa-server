@@ -367,7 +367,7 @@ public final class HttpApi {
             accounts.create(name, password, null, true);
             audit.record(name, "account.create", name + " (first account)");
         }
-        String token = accounts.signIn(name, password);
+        String token = accounts.signIn(name, password, exchange.getRemoteAddress().getAddress().getHostAddress());
         if (token == null) {
             respond(exchange, 401, error("the name or the password is not right"));
             return;
