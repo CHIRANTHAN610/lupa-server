@@ -32,3 +32,28 @@ jobs:
           repository: uselupa/lupa-agent-python
           path: .deps/lupa-agent-python
       - run: mvn -B -q verify -Dpython.agent.dir=${{ github.workspace }}/.deps/lupa-agent-python
+      - name: Build and check the server image
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          # The Dockerfile expects the assembled jar at build/lupa-server.jar.
+          mkdir -p build
+          cp target/lupa-server.jar build/lupa-server.jar
+          docker build -t lupa-server-test .
+          trap 'docker logs lupa-hc; docker inspect --format "{{json .State.Health}}" lupa-hc; docker rm -fv lupa-hc' EXIT
+          docker run -d --name lupa-hc -p 127.0.0.1:7400:7400 lupa-server-test
+          docker ps --filter name=lupa-hc
+          test "$(docker exec lupa-hc id -un)" = lupa
+          for attempt in $(seq 1 30); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' lupa-hc)
+            case "$status" in
+              healthy)
+                docker ps --filter name=lupa-hc
+                exit 0
+                ;;
+              unhealthy) exit 1 ;;
+            esac
+            sleep 5
+          done
+          echo 'Server did not become healthy within 150 seconds' >&2
+          exit 1

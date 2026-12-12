@@ -13,5 +13,8 @@ WORKDIR /home/lupa
 EXPOSE 7400
 VOLUME ["/home/lupa/data"]
 
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD curl --fail --silent --show-error --max-time 3 http://127.0.0.1:7400/health || exit 1
+
 # Listens on every address inside the container; publish the port to 127.0.0.1 or put a TLS proxy in front.
 ENTRYPOINT ["java", "-jar", "/opt/lupa/lupa-server.jar", "--bind", "0.0.0.0", "--port", "7400", "--data", "/home/lupa/data"]
