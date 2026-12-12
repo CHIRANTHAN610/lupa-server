@@ -85,6 +85,8 @@ function state(probe) {
   if (statuses.includes("LINE_NOT_FOUND")) { return { key: "problem", word: "Problem", done: true, say: true, text: "There is no code on line " + probe.line + ". This file may differ from what is running." }; }
   if (failed) { return { key: "problem", word: "Problem", done: true, say: true, text: "Could not be applied: " + (failed.note || "the application refused the change") + "." }; }
   if (statuses.every((status) => status === "EXPIRED")) { return { key: "finished", word: "Finished", done: true, text: "It captured what it was asked to." }; }
+  const warned = probe.agents.map((agent) => agent.note || "").map((note) => note.split("; ").find((part) => part.startsWith("The condition '"))).find(Boolean);
+  if (warned && probe.hits === 0) { return { key: "problem", word: "Check the condition", say: true, text: warned + "." }; }
   if (probe.hits === 0 && statuses.includes("PENDING")) { return { key: "waiting", word: "Waiting", say: true, text: "Installed. The application has not run this class yet, so nothing can be shown. Use the application so this code runs, for example call the endpoint that reaches it. The values appear here by themselves." }; }
   if (probe.hits === 0) { return { key: "ready", word: "Ready", text: moved ? "Ready (" + moved + "). Nothing has run through it yet. Use the application so this code runs." : "Ready. Nothing has run through it yet. Use the application so this code runs." }; }
   return { key: "capturing", word: "Capturing", text: moved || "Capturing." };
