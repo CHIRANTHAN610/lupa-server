@@ -513,6 +513,7 @@ button.way.on { background: var(--brand); border-color: var(--brand); color: var
 @media (max-width: 860px) { .setgrid { grid-template-columns: 1fr; } }
 
 .setgrid.one { grid-template-columns: 1fr; }
+.appearance { margin-bottom: 28px; }
 .appearance .seg { max-width: 360px; }
 .listed .hint:empty { display: none; }
 .capstep { display: flex; gap: 6px; align-items: center; }
