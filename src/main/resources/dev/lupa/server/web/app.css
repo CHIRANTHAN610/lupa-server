@@ -805,17 +805,18 @@ button.dashed { border-style: dashed; color: var(--muted); }
 .door form { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
 .door label { display: flex; flex-direction: column; gap: 0; font-size: 0.875rem; color: var(--text); }
 .door label b { font-weight: 700; font-size: 0.875rem; }
-.door input { min-height: 38px; margin-top: 0; background: transparent; border: 1px solid var(--edge); border-radius: 10px; font-size: 0.875rem; }
+.door input { min-height: 38px; margin-top: 0; background: transparent; border: 1px solid var(--line); border-radius: 10px; font-size: 0.875rem; }
 .door input.mono { font-family: var(--mono); }
 .door input[aria-invalid="true"] { border: 1.5px solid var(--err); }
 .door input:focus-visible { outline: 2px solid var(--val); outline-offset: 2px; }
 .door .sihelp { display: block; margin-top: 4px; color: var(--muted); font-size: 0.875rem; }
 .door .sierr { margin-top: 4px; color: var(--err); font-size: 0.875rem; }
-.door form .primary { min-height: 44px; padding: 0 18px; font-size: 0.9375rem; font-weight: 600; border: 1px solid var(--brand); border-radius: 10px; }
+.door form .primary { min-height: 44px; padding: 0 18px; font-size: 0.9375rem; font-weight: 600; border: 1px solid var(--brand); border-radius: 10px; color: var(--bg); }
 .door form .primary.wide { width: 100%; }
 .door .siswitch { margin-top: 14px; color: var(--muted); font-size: 0.875rem; }
 .door .siswitch .linkbtn, .door summary { color: var(--brand); text-decoration: underline; font-weight: 400; padding: 0; border: 0; font-size: 0.875rem; cursor: pointer; background: none; }
-.door .sitoken, .door .siserver { margin: 14px 0 0; border: 0; padding: 0; }
+.door .sitoken { margin: 8px 0 0; border: 0; padding: 0; }
+.door .siserver { margin: 12px 0 0; border: 0; border-top: 1px solid var(--line); padding: 10px 0 0; }
 .door .sitoken[open] > summary, .door .siserver[open] > summary { margin-bottom: 8px; }
 .door .sitoken summary::after { content: " (given when the server was started)"; color: var(--muted); text-decoration: none; display: inline-block; }
 .door .sitoken[open] summary::after { content: ""; }
@@ -828,9 +829,9 @@ button.dashed { border-style: dashed; color: var(--muted); }
 .door .sibusy { min-height: 44px; width: 100%; font-size: 0.9375rem; }
 .door .sibusyline { display: flex; gap: 8px; align-items: center; margin-top: 2px; color: var(--muted); font-size: 0.875rem; }
 .door .sibusyline i, .door .sibusy i { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid var(--val); display: inline-block; }
-.siterm { flex: 0 1 440px; width: 440px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; font: 0.875rem/1.7 var(--mono); }
+.siterm { flex: 0 1 440px; width: 440px; background: var(--termbg, var(--bg)); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; font: 0.875rem/1.7 var(--mono); }
 .siterm .sitermhead, .siterm .sitermfoot { font-family: var(--ui); color: var(--muted); }
-.siterm .sitermhead { margin-bottom: 6px; } .siterm .sitermfoot { margin-top: 8px; line-height: 1.45; }
+.siterm .sitermhead { margin-bottom: 6px; } .siterm .sitermfoot { margin-top: 8px; }
 .siterm .amber { color: var(--val); }
 .siterm .sitermcode { border-bottom: 1px dashed var(--val); }
 .siterm .narrow-only { display: none; }
@@ -1571,3 +1572,20 @@ button.stp:disabled { opacity: 1; border: 1px dashed var(--edge); color: var(--m
 .rq-banner.off { border-color: var(--val); }
 @media (max-width: 720px) { .rq-banner { flex-wrap: wrap; } }
 @media (min-width: 1100px) { .siterm { flex-basis: 478px; width: 478px; } }
+
+/* ---- sign-in family, aligned to the designer's boards (Sign-in, Light-Sign-in, Sign-in-states) ---- */
+:root[data-theme="dark"] { --termbg: #150B1C; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --termbg: #150B1C; } }
+:root[data-theme="dark"] .door { --err: #FF5C93; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .door { --err: #FF5C93; } }
+.door input::placeholder { color: var(--ph, var(--muted)); opacity: 1; }
+:root[data-theme="dark"] .door { --ph: #9D86A6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .door { --ph: #9D86A6; } }
+.siterm .sitermcode { border: 1px dashed var(--muted); color: var(--muted); padding: 0 8px; }
+.door form.setup .primary.wide { margin-top: 6px; }
+.door form:not(.setup) .primary.wide { margin-top: 2px; }
+.door .siswitch .linkbtn { display: inline; }
+.door .sihelp { line-height: 1.35; }
+.door.siwaiting { padding-bottom: 30px; }
+.door .siwait { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 20px; color: var(--muted); font-size: 0.875rem; }
+.door .siwait i { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid var(--val); display: inline-block; }
