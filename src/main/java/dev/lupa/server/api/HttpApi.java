@@ -1101,7 +1101,7 @@ public final class HttpApi {
         respond(exchange, 200, lines(audit.latest((int) Math.max(1, Math.min(1000, parse(query(exchange).get("limit"), 100))))));
     }
 
-    /** The web screen: three static files. It holds no data; everything it shows comes from the interface above. */
+    /** The web screen: the files of the built interface. It holds no data; everything it shows comes from the interface above. */
     private void page(HttpExchange exchange) throws IOException {
         String path = exchange.getRequestURI().getPath();
         if ("/favicon.ico".equals(path)) {
@@ -1109,25 +1109,26 @@ public final class HttpApi {
             return;
         }
         String file = "/".equals(path) ? "index.html" : path.substring(1);
-        boolean font = file.endsWith(".woff2");
-        String type = font ? "font/woff2" : file.endsWith(".js") ? "text/javascript; charset=utf-8"
-                : file.endsWith(".css") ? "text/css; charset=utf-8" : file.endsWith(".svg") ? "image/svg+xml" : "text/html; charset=utf-8";
-        if (!"GET".equals(exchange.getRequestMethod()) || !Set.of("index.html", "app.js", "app.css", "theme.js",
-                "ui.woff2", "code.woff2", "display.woff2", "favicon.svg").contains(file)) {
+        if (!"GET".equals(exchange.getRequestMethod()) || !file.matches("[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*(\\.[A-Za-z0-9]+)?")) {
             respond(exchange, 404, error("not found"));
             return;
         }
+        boolean font = file.endsWith(".woff2");
+        String type = font ? "font/woff2" : file.endsWith(".js") ? "text/javascript; charset=utf-8"
+                : file.endsWith(".css") ? "text/css; charset=utf-8" : file.endsWith(".svg") ? "image/svg+xml" : "text/html; charset=utf-8";
         try (InputStream in = HttpApi.class.getResourceAsStream("/dev/lupa/server/web/" + file)) {
             if (in == null) {
-                respond(exchange, 404, error("the web screen is not part of this build"));
+                respond(exchange, 404, error("not found"));
                 return;
             }
             byte[] bytes = in.readAllBytes();
             exchange.getResponseHeaders().set("Content-Type", type);
             // Only this server's own files may load or be called, and the page cannot be framed.
-            exchange.getResponseHeaders().set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'");
+            exchange.getResponseHeaders().set("Content-Security-Policy",
+                    "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'");
             exchange.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
-            exchange.getResponseHeaders().set("Cache-Control", font ? "public, max-age=86400" : "no-store");
+            boolean fingerprinted = file.startsWith("assets/");
+            exchange.getResponseHeaders().set("Cache-Control", font || fingerprinted ? "public, max-age=86400" : "no-store");
             exchange.sendResponseHeaders(200, bytes.length);
             try (OutputStream out = exchange.getResponseBody()) {
                 out.write(bytes);
