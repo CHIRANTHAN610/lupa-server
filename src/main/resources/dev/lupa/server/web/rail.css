@@ -1,0 +1,179 @@
+/* rail: two tabs (Watches grouped by class, Classes as a package tree), the detail line, the pop-up, the phone sheet, Home cards, class heading */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+.cls > .rail.railx { flex: 0 0 320px; width: 320px; padding: 14px 10px 10px; gap: 8px; border-radius: 16px; overflow: hidden; min-height: 0; position: relative; }
+@media (max-width: 1279px) { .cls > .rail.railx { flex-basis: 290px; width: 290px; } }
+.railx .rail-head { display: flex; align-items: baseline; gap: 8px; padding: 0 4px; min-height: 28px; }
+.railx .rail-title { margin: 0; font: 700 17px/22px var(--disp); }
+.railx .rail-title small { margin-left: 8px; font: 400 14px/19px var(--ui); color: var(--muted); }
+.railx .rail-head .foldbtn { margin-left: auto; align-self: center; width: 28px; height: 28px; min-height: 0; padding: 0; line-height: 1; }
+
+.railx .rail-tabs { display: flex; gap: 0; border: 1px solid var(--line); border-radius: 10px; padding: 0; overflow: hidden; flex: none; }
+.railx .rail-tabs button { flex: 1 1 0; height: 34px; min-height: 0; border: 0; border-radius: 0; padding: 0 8px; background: transparent; color: var(--text); font: 600 14px/20px var(--ui); }
+.railx .rail-tabs button:hover { background: var(--raised); }
+.railx .rail-tabs button.on { background: var(--brand); color: var(--ink); }
+.railx .rail-tabs button:focus-visible { outline-offset: -3px; }
+
+.railx .rail-filter { position: relative; flex: none; }
+.railx .rail-filter input { width: 100%; height: 36px; min-height: 36px; padding: 0 38px 0 12px; font-size: 14px; }
+.railx .rail-filter kbd { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font: 400 12px/16px var(--mono); color: var(--muted); border: 1px solid var(--edge); border-radius: 5px; padding: 1px 6px; pointer-events: none; }
+
+.railx .rail-chips { display: flex; flex-wrap: wrap; gap: 3px; flex: none; }
+.railx .rchip { height: 30px; min-height: 0; padding: 0 5px 0 7px; border-radius: 999px; border: 1px solid var(--line); background: transparent; font: 500 14px/20px var(--ui); display: inline-flex; align-items: center; gap: 3px; }
+.railx .rchip.on { border-color: var(--brand); background: var(--raised); font-weight: 700; }
+.railx .rchip-n { font: 400 12px/16px var(--ui); color: var(--muted); }
+
+.railx .rt-result { margin: 0; font: 400 14px/19px var(--ui); color: var(--muted); flex: none; min-height: 19px; }
+.railx .rail-panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+
+.railx .rc-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 4px; font-size: 14px; color: var(--muted); flex: none; }
+.railx .rc-root .mono { color: var(--text); overflow-wrap: anywhere; }
+.railx .rc-meta .linkbtn { border: 0; background: none; padding: 0; min-height: 0; color: var(--brand); text-decoration: underline; font-size: 14px; white-space: nowrap; }
+
+.railx .rt-scroll { flex: 1 1 auto; min-height: 120px; overflow-y: auto; overflow-x: hidden; position: relative; overscroll-behavior: contain; }
+.railx .rt-inner { position: relative; outline: none; }
+.railx .rt-inner:focus-visible { outline: 2px solid var(--val); outline-offset: -2px; }
+.railx .rt-item { position: absolute; left: 0; right: 0; box-sizing: border-box; border-radius: 9px; cursor: pointer; display: flex; align-items: center; overflow: hidden; outline: none; }
+.railx .rt-item:hover { background: color-mix(in srgb, var(--raised) 55%, transparent); }
+.railx .rt-item.on { background: var(--raised); box-shadow: inset 3px 0 0 var(--brand); }
+.railx .rt-item:focus-visible { outline: 2px solid var(--val); outline-offset: -2px; }
+.railx .rt-empty { padding: 12px 8px; color: var(--muted); font-size: 14px; }
+
+/* class header of the Watches tab, and the same header kept at the top while its watches scroll */
+.railx .rt-stuck { position: sticky; top: 0; z-index: 3; background: var(--panel); border-bottom: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; box-sizing: border-box; display: flex; align-items: center; cursor: pointer; overflow: hidden; }
+.railx .rt-head { padding: 7px 10px; background: var(--panel); }
+.railx .rt-head.on { background: var(--raised); }
+.railx .rh { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
+.railx .rh-chev { flex: none; width: 14px; height: 14px; padding: 0; border: 0; background: none; min-height: 0; color: var(--muted); display: inline-flex; }
+.railx .rh-chev svg { width: 14px; height: 14px; }
+.railx .rh-names { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.railx .rh-name { font: 700 15px/20px var(--ui); }
+.railx .rh-pkg { font: 400 14px/19px var(--mono); color: var(--muted); }
+.railx .rh-count { flex: none; font-size: 14px; color: var(--muted); }
+
+/* a watch */
+.railx .rt-row { padding: 6px 10px 6px 14px; gap: 8px; align-items: flex-start; }
+.railx .rdot { flex: none; width: 16px; height: 20px; display: inline-flex; align-items: center; justify-content: center; }
+.railx .rdot svg { width: 16px; height: 16px; stroke-width: 1.8; }
+.railx .rdot.got svg { fill: var(--ok); stroke: var(--ok); }
+.railx .rdot.wait svg { stroke: var(--val); stroke-width: 2.2; }
+.railx .rdot.bad svg rect { fill: var(--err); stroke: var(--err); }
+.railx .rdot.bad svg path { stroke: var(--panel); stroke-width: 2; }
+.railx .rdot.done svg { stroke: var(--muted); }
+.railx .rw-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.railx .rw-l1 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; font-size: 15px; line-height: 20px; }
+.railx .rw-l1 b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.railx .rw-count { flex: none; font-size: 14px; color: var(--muted); white-space: nowrap; }
+.railx .rw-l2 { font-size: 14px; line-height: 20px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 20px; }
+
+/* the Classes tab */
+.railx .rt-pkg, .railx .rt-cls { padding: 0; }
+.railx .rp, .railx .rc { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; padding-right: 10px; }
+.railx .rp-name { flex: 1 1 auto; min-width: 0; font: 400 14px/19px var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.railx .rp-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 0; }
+.railx .rp-tiny { font: 400 12px/16px var(--ui); color: var(--muted); white-space: nowrap; }
+.railx .rp-tag { font: 400 12px/14px var(--ui); color: var(--brand); border: 1px solid var(--brand); border-radius: 999px; padding: 0 8px; white-space: nowrap; }
+.railx .rc-dash { flex: none; width: 10px; height: 2px; background: var(--edge); margin: 0 3px; }
+.railx .rc .rdot { height: 16px; }
+.railx .rc-name { flex: 1 1 auto; min-width: 0; font: 700 15px/20px var(--ui); }
+.railx .rc-name:not(.midname) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.railx .rc-name.wrap { white-space: normal; overflow-wrap: anywhere; display: block; }
+.railx .rc-count { flex: none; font-size: 14px; color: var(--muted); }
+.railx mark { background: rgba(255, 200, 87, 0.2); color: inherit; border-radius: 3px; padding: 0; }
+.railx .rt-cls.wide .rc { align-items: center; }
+
+/* the detail line: the full name of the row you are on */
+.railx .rt-detail { flex: none; border-top: 1px solid var(--line); padding: 8px 4px 2px; min-height: 76px; max-height: 150px; overflow: auto; }
+.railx .rt-dname { font: 400 14px/19px var(--mono); overflow-wrap: anywhere; word-break: break-all; }
+.railx .rt-dnote { font: 400 14px/19px var(--ui); color: var(--muted); margin-top: 2px; }
+.railx .raillink { flex: none; padding: 4px 6px; }
+
+/* the pop-up (hover after 400 ms, focus at once) */
+.rt-pop { position: fixed; z-index: 60; width: 430px; max-width: calc(100vw - 16px); box-sizing: border-box; background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; padding: 10px 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5); pointer-events: none; }
+.rt-pop .rt-pname { display: block; font: 700 15px/20px var(--ui); overflow-wrap: anywhere; }
+.rt-pop .rt-ppkg { font: 400 14px/19px var(--mono); overflow-wrap: anywhere; word-break: break-all; margin-top: 2px; }
+.rt-pop .rt-pnote { font: 400 14px/19px var(--ui); color: var(--muted); margin-top: 4px; }
+
+/* grab bar of the phone sheet */
+.railx .grabbar { display: none; }
+
+/* the rail drawer between phone and desktop widths: the rail keeps its width */
+@media (max-width: 1100px) {
+  .cls > .rail.railx.drawer { position: fixed; z-index: 41; top: 60px; left: 16px; bottom: 16px; width: min(320px, calc(100vw - 32px)); flex: none; }
+}
+
+/* 390 px: the rail is a bottom sheet with a grab bar; the list button in the bar is 44 by 44 */
+@media (max-width: 700px) {
+  .top .railbtn { min-width: 44px; min-height: 44px; }
+  .cls > .rail.railx.drawer { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; height: min(78dvh, 720px); border-radius: 16px 16px 0 0; border-bottom: 0; padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .railx .grabbar { display: block; flex: none; width: 44px; height: 5px; border-radius: 3px; background: var(--edge); margin: 0 auto 2px; }
+  .raillayernote { top: auto; bottom: calc(min(78dvh, 720px) + 8px); left: 12px; right: 12px; max-width: none; padding: 8px 12px; overflow-wrap: anywhere; }
+  .railx .rail-tabs button, .railx .rail-filter input, .railx .rail-filter { height: 44px; min-height: 44px; }
+  .railx .rchip { height: 44px; }
+  .railx .rail-head .foldbtn { width: 44px; height: 44px; }
+  .railx .raillink { min-height: 44px; }
+}
+
+/* Home: "Pick up where you left off" */
+.homecards .pickup { min-width: 0; }
+.pickup .pick { padding: 12px 16px; border-radius: 12px; background: var(--raised); min-width: 0; text-align: left; }
+.pickup .pick .grow { min-width: 0; }
+.pickup .pick b { display: block; font: 700 20px/24px var(--disp); overflow-wrap: anywhere; }
+.pickup .pick .mono { display: block; font: 400 14px/19px var(--mono); color: var(--muted); overflow-wrap: anywhere; word-break: break-all; }
+.pickup .pick .said { display: block; margin-top: 2px; font: 400 14px/19px var(--ui); color: var(--muted); }
+.pickup .pick svg { width: 18px; height: 18px; flex: none; }
+.pickup .pickmore { margin: 12px 4px 0; font: 400 14px/19px var(--ui); color: var(--muted); }
+
+/* the heading of a class on the code page: breadcrumb, name that wraps, the full dotted name */
+.filehead.cvhead { flex-wrap: wrap; row-gap: 4px; align-items: center; }
+.filehead.cvhead .crumbline { flex: 1 1 100%; order: 1; flex-wrap: wrap; white-space: normal; row-gap: 0; font-size: 14px; }
+.filehead.cvhead .crumbline a { text-decoration: underline; overflow-wrap: anywhere; }
+.filehead.cvhead .fname { flex: 1 1 100%; order: 2; margin: 0; font: 800 30px/36px var(--disp); white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+.filehead.cvhead .fname.long { font-size: 26px; line-height: 30px; }
+.filehead.cvhead .cvfull { flex: 1 1 100%; order: 3; font: 400 14px/19px var(--mono); color: var(--muted); overflow-wrap: anywhere; word-break: break-all; margin: 0 0 6px; }
+.filehead.cvhead > .badge, .filehead.cvhead > .spacer, .filehead.cvhead > button { order: 4; }
+@media (max-width: 640px) {
+  .filehead.cvhead .fname { font-size: 22px; line-height: 28px; }
+  .filehead.cvhead .fname.long { font-size: 20px; line-height: 26px; }
+}
+
+/* the search list: names cut in the middle, the package beside them, nothing runs off the screen */
+.palette button { min-width: 0; align-items: center; }
+.palette button b.mono { flex: 0 1 auto; min-width: 0; max-width: 60%; display: flex; }
+.palette button b .midname, .palette button b .midname span { font: inherit; color: inherit; }
+.palette button b .midname { min-width: 0; }
+.palette button b .midfront { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.palette button b .midtail { flex: none; white-space: pre; }
+.palette button b .fm { flex: none; font-weight: 400; color: var(--muted); white-space: pre; }
+.palette button .fpkg { flex: 1 1 0; min-width: 0; font: 400 14px/19px var(--mono); color: var(--muted); display: flex; justify-content: flex-start; overflow: hidden; }
+.palette button .fpkg span { font: inherit; color: inherit; flex: none; }
+.palette button .fpkg .midfront { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.palette button .fkind { flex: none; max-width: 38%; font: 400 14px/19px var(--ui); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+.palette .say.more { padding: 8px 14px 6px; font-size: 14px; }
+@media (max-width: 480px) { .palette button { flex-wrap: wrap; } .palette button b.mono { max-width: 100%; } .palette button .fpkg { flex-basis: 100%; order: 3; } .palette button .fkind { max-width: 100%; text-align: left; } }
+
+.cls .mid .filehead.cvhead { padding-top: 8px; }
+.filehead.cvhead .crumbline { line-height: 20px; }
+.top .palette { width: min(760px, calc(100vw - 24px)); max-width: calc(100vw - 24px); box-sizing: border-box; }
+.palette { overflow-x: hidden; }
+@media (max-width: 700px) { .top .palette { left: 0; right: 0; width: auto; min-width: 0; max-width: none; } }
+@media (max-width: 1100px) {
+  .cls .mid .filehead.cvhead { padding-top: 2px; row-gap: 2px; }
+  .filehead.cvhead .cvfull { margin-bottom: 2px; }
+}
+.railx .rp-side { flex-direction: row; align-items: center; gap: 8px; }
+.railx .rail-tabs { height: 36px; border-radius: 10px; }
+.railx .rail-tabs button { height: 34px; border-radius: 8px; }
+.railx .rail-tabs button.on { border-radius: 8px; }
+.filehead.cvhead .crumbline { gap: 0; }
+.filehead.cvhead .crumbline .crumbpart { display: inline-flex; }
+.filehead.cvhead .crumbline [aria-hidden="true"] { margin: 0 8px; }
+.railx .rt-sub, .railx .rw-newest { white-space: nowrap; }
+
+.railx .rt-result .rt-root { display: block; }
+
+/* the ring of a heading that took the focus on a page change: as tall as the heading, clear of the breadcrumb and the dotted name */
+.filehead.cvhead { row-gap: 8px; }
+.filehead.cvhead .fname { flex: 0 1 auto; max-width: 100%; }
+main.view h1[data-pagefocus]:focus { outline-offset: 0; border-radius: 4px; }
+.filehead.cvhead .fname[data-pagefocus]:focus { outline-offset: 1px; }

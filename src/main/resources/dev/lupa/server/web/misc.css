@@ -1,0 +1,87 @@
+/* misc */
+.midname { display: flex; min-width: 0; max-width: 100%; }
+.midfront { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.midtail { flex: none; white-space: pre; }
+
+/* ---- tiny labels: the only text allowed under 14 px (a count, a key hint). Mark them with class tiny or the attribute data-tiny. ---- */
+.tiny, [data-tiny] { font-size: 12px; line-height: 16px; }
+
+/* ---- page heading that took the focus after a choice in the Menu ---- */
+main.view h1[data-pagefocus]:focus { outline: 2px solid var(--val); outline-offset: 4px; }
+
+/* ---- a control that is off: dashed edge, lock icon, muted text, still focusable (Data-Read-only) ---- */
+.offwrap { position: relative; display: inline-flex; }
+button.offctl, button.offctl:hover, input.offctl { border: 1px dashed var(--edge); color: var(--muted); background: transparent; box-shadow: none; opacity: 1; cursor: default; }
+button.offctl.primary, button.offctl.primary:hover { border: 1px dashed var(--edge); background: transparent; color: var(--muted); }
+button.offctl { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+button.offctl .lockicon { width: 14px; height: 14px; flex: none; }
+button.offctl:focus-visible, input.offctl:focus-visible { outline: 2px solid var(--val); outline-offset: 2px; }
+button.chipx.offctl { padding: 0 6px; border-radius: 6px; font-size: 14px; }
+.tact .offpop { left: auto; right: 0; }
+.offpop { font-family: var(--ui); position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; width: max-content; max-width: min(320px, 80vw); padding: 8px 12px; background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5); font-size: 14px; line-height: 19px; color: var(--text); white-space: normal; }
+button.thide.offctl, .tree .tact button.thide.offctl { border: 1px dashed var(--edge); background: transparent; color: var(--muted); font-size: 14px; font-weight: 600; position: static; transform: none; opacity: 1; min-height: 26px; padding: 0 10px; border-radius: 99px; margin: 0; }
+.ac-none.dashed, .ac-none { border-style: dashed; border-color: var(--edge); }
+.linectl.lookonly .linebtns { flex-direction: row; align-items: center; }
+
+/* ---- the in-app question (ConfirmBox, Data-Confirm): a dialog over a scrim ---- */
+.confirmscrim { position: fixed; inset: 0; z-index: 60; background: rgba(10, 4, 14, 0.82); }
+:root[data-theme="light"] .confirmscrim { background: rgba(43, 20, 46, 0.55); }
+.confirmbox { position: fixed; z-index: 61; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow-y: auto; margin: 0; padding: 20px 22px; box-sizing: border-box; border: 1px solid var(--edge); border-radius: 16px; background: var(--panel); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); display: block; }
+.confirmbox:focus { outline: none; }
+.confirmbox b { display: block; font: 700 20px/26px var(--disp); }
+.confirmbox p { margin: 8px 0 0; font-size: 14px; line-height: 19px; color: var(--muted); }
+.confirmbox p.confirmerr { margin-top: 10px; color: var(--err); }
+.confirmrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.confirmrow button { min-height: 36px; padding: 0 14px; border-radius: 10px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+.confirmrow .muted { font-size: 14px; }
+.confirmrow button:focus { outline: 2px solid var(--val); outline-offset: 2px; }
+.confirmrow button:disabled { opacity: .5; }
+.confirmrow button.saving:disabled { opacity: .55; }
+.ring12 { width: 12px; height: 12px; box-sizing: border-box; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; flex: none; animation: ring12 0.8s linear infinite; }
+@keyframes ring12 { to { transform: rotate(360deg); } }
+
+/* ---- History overlay (Data-History) ---- */
+.hxo-scrim { position: fixed; inset: 0; z-index: 50; background: rgba(10, 4, 14, 0.82); }
+:root[data-theme="light"] .hxo-scrim { background: rgba(43, 20, 46, 0.55); }
+.hxo { position: fixed; z-index: 51; top: 0; right: 0; bottom: 0; width: 600px; max-width: 100vw; box-sizing: border-box; padding: 24px 22px; background: var(--panel); border-left: 1px solid var(--line); box-shadow: -20px 0 50px rgba(0, 0, 0, 0.5); display: flex; flex-direction: column; min-height: 0; }
+.hxo-head { display: flex; align-items: center; gap: 12px; }
+.hxo-head h2 { margin: 0; font: 800 24px/30px var(--disp); }
+.hxo-head h2:focus { outline: 2px solid var(--val); outline-offset: 4px; }
+.hxo-addr { font-size: 14px; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; }
+.hxo-close { margin-left: auto; min-height: 36px; padding: 0 14px; border-radius: 10px; font-size: 14px; font-weight: 600; border-color: var(--line); }
+.hxo-lead { margin: 8px 0 12px; font-size: 14px; line-height: 19px; color: var(--muted); }
+.hxo-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.hxo-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.hxo-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; box-sizing: border-box; padding: 0 10px; border-radius: 999px; font-size: 14px; font-weight: 400; border: 1px solid var(--line); }
+.hxo-chip[aria-pressed="true"] { border-color: var(--brand); background: var(--raised); color: var(--text); font-weight: 400; }
+.hxo-chip .tiny { color: var(--muted); }
+.hxo-person { position: relative; display: block; width: 250px; font-size: 14px; color: var(--muted); }
+.hxo-person svg { position: absolute; left: 12px; top: 10px; width: 15px; height: 15px; pointer-events: none; }
+.hxo-person input { box-sizing: border-box; width: 100%; min-height: 36px; padding: 0 40px 0 34px; border: 1px solid var(--edge); border-radius: 10px; background: transparent; font-size: 14px; color: var(--text); }
+.hxo-person input:focus { outline: 2px solid var(--val); outline-offset: 1px; }
+.hxo-person .keyhint { position: absolute; right: 10px; top: 8px; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; pointer-events: none; }
+.hxo-rows { flex: 1; min-height: 0; overflow-y: auto; }
+.hxo-row { display: grid; grid-template-columns: 70px 90px 170px minmax(0, 1fr); gap: 10px; padding: 10px 4px; border-top: 1px solid var(--line); font-size: 14px; line-height: 19px; align-items: baseline; }
+.hxo-row:focus { outline: 2px solid var(--val); outline-offset: -2px; }
+.hxo-time { display: flex; flex-direction: column; color: var(--muted); font-size: 14px; }
+.hxo-time .tiny { font-family: var(--ui); }
+.hxo-who { overflow-wrap: anywhere; }
+.hxo-detail { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 14px; }
+.hxo-row:focus .hxo-detail { white-space: normal; overflow-wrap: anywhere; }
+.hxo-foot { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; line-height: 19px; color: var(--muted); }
+@media (max-width: 699px) {
+  .hxo { width: 100vw; padding: 16px; border-left: 0; }
+  .hxo-close { order: -1; margin-left: 0; }
+  .hxo-addr { margin-left: auto; }
+  .hxo-person { width: 100%; }
+  .hxo-row { grid-template-columns: 64px minmax(0, 1fr); grid-template-areas: "t w" "t a" "d d"; row-gap: 2px; }
+  .hxo-time { grid-area: t; } .hxo-who { grid-area: w; } .hxo-did { grid-area: a; } .hxo-detail { grid-area: d; }
+}
+
+/* ---- text sizes (Data-Text): everything read is 14 px; these replace 13 and 13.5 px rules of the shared sheet ---- */
+button { font-size: 0.875rem; }
+label { font-size: 0.875rem; }
+.who { font-size: 0.875rem; }
+.pagetitle .pill { font: 400 0.875rem var(--ui); border: 1px solid var(--line); background: var(--raised); border-radius: 999px; padding: 2px 12px; }
+button.ac-link, button.ac-link.ac-rename { font-size: 0.875rem; }
+.backbtn .backtxt { display: inline-flex; gap: .3em; min-width: 0; max-width: 100%; }
