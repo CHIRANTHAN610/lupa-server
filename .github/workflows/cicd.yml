@@ -1,17 +1,39 @@
-name: ci
+# The one pipeline of this repository. Every Lupa repository has the same file name, the same name and the same flow:
+#   Checks -> build -> Server image
+# Checks looks at the workflow files, the links in the guides and the Kubernetes manifests in them.
+name: CI/CD
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: cicd-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  build:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: uselupa/lupa/.github/actions/checks@main
+
+  build: # the rules of main require a job with this name
+    needs: checks
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
+      # A skipped job counts as passed in the rules of main, so this one runs and fails instead.
+      - name: Stop when the checks failed
+        if: needs.checks.result != 'success'
+        run: exit 1
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with:
@@ -35,13 +57,27 @@ jobs:
           repository: uselupa/lupa-agent-python
           path: .deps/lupa-agent-python
       - run: mvn -B -q verify -Dpython.agent.dir=${{ github.workspace }}/.deps/lupa-agent-python
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lupa-server-jar
+          path: target/lupa-server.jar
+          retention-days: 7
+
+  image:
+    name: Server image
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: lupa-server-jar
+          path: build
       - name: Build and check the server image
         timeout-minutes: 10
         run: |
           set -euo pipefail
           # The Dockerfile expects the assembled jar at build/lupa-server.jar.
-          mkdir -p build
-          cp target/lupa-server.jar build/lupa-server.jar
           docker build -t lupa-server-test .
           trap 'docker logs lupa-hc; docker inspect --format "{{json .State.Health}}" lupa-hc; docker rm -fv lupa-hc' EXIT
           docker run -d --name lupa-hc -p 127.0.0.1:7400:7400 lupa-server-test
