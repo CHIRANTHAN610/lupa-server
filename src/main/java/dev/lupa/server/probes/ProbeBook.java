@@ -121,11 +121,12 @@ public final class ProbeBook {
         String label = Json.string(request, "label", "").replaceAll("[\\p{Cntrl}]", " ").trim();
         label = label.length() > 80 ? label.substring(0, 80) : label;
         long number = ++sequence;
+        Instant createdAt = Instant.now();
         Map<String, Object> probe = Json.object("id", "p" + number, "number", number, "app", app, "kind", kind,
                 "class", className, "line", line, "endLine", endLine, "expr", expressions, "when", when, "rate", rate, "instances", instances,
                 "maxHits", maxHits, "ttl", ttl, "label", label,
-                "createdBy", user, "createdAt", Instant.now().toString(),
-                "expiresAt", Instant.now().plusSeconds(ttl).toString());
+                "createdBy", user, "createdAt", createdAt.toString(),
+                "expiresAt", createdAt.plusSeconds(ttl).toString());
         probes.put("p" + number, probe);
         save();
         return view(probe);

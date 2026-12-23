@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.lupa.protocol.Json;
 import dev.lupa.server.storage.JsonLines;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,6 +46,36 @@ class ProbeBookTest {
         assertEquals("WAITING_FOR_AGENTS", book.all().get(0).get("status"), "no instance has reported yet");
         book.report("orders", "agent-a", "p1", "ACTIVE", 0, "");
         assertEquals("ACTIVE", book.all().get(0).get("status"));
+    }
+
+    @Test
+    void creationAndExpiryUseTheSameInstantAndSurviveRestart() {
+        Instant before = Instant.now();
+        Map<String, Object> probe = book.create(line("ttl", 120L), "ayla");
+        Instant created = Instant.parse((String) probe.get("createdAt"));
+        assertFalse(created.isBefore(before));
+        assertFalse(created.isAfter(Instant.now()));
+        assertEquals(created.plusSeconds(120), Instant.parse((String) probe.get("expiresAt")));
+        assertEquals(120L, Json.number(probe, "ttl", 0));
+        ProbeBook again = new ProbeBook(new JsonLines(folder.resolve("probes.jsonl")));
+        Map<String, Object> stored = again.all().get(0);
+        assertEquals(probe.get("createdAt"), stored.get("createdAt"));
+        assertEquals(probe.get("expiresAt"), stored.get("expiresAt"));
+        assertEquals(120L, Json.number(stored, "ttl", 0));
+        assertEquals(stored.get("createdAt"), again.active("orders").get(0).get("createdAt"));
+    }
+
+    @Test
+    void hitLimitKeepsOriginalCreationAndTtl() {
+        Map<String, Object> probe = book.create(line("ttl", 600L, "maxHits", 1L), "ayla");
+        book.report("orders", "agent-a", (String) probe.get("id"), "ACTIVE", 1, "");
+        Map<String, Object> ended = book.all().get(0);
+        assertEquals(probe.get("createdAt"), ended.get("createdAt"));
+        assertEquals(600L, Json.number(ended, "ttl", 0));
+        assertEquals("limit", ended.get("ended"));
+        assertTrue(Instant.parse((String) ended.get("expiresAt")).isBefore(
+                Instant.parse((String) probe.get("expiresAt"))));
+        assertTrue(book.active("orders").isEmpty());
     }
 
     @Test
